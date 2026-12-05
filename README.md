@@ -11,8 +11,8 @@ curl -s http://127.0.0.1:5204/api/v1/session -H "X-API-Key: $(grep ^P04_API_KEY=
 Open **http://127.0.0.1:5204**, connect with `P04_API_KEY`, and choose **Run evaluation**.
 Health: `/health/ready` on the API (inside Compose). Tests: `docker compose --profile test run --rm tests`.
 
-> **Status:** Docker Compose was **not run** while this project was built. Docker Desktop did not respond,
-> so the Compose path is unverified. Everything below was verified natively (see `docs/verification.md`).
+> The original build ran natively while Docker was unavailable. See [the verification report](docs/verification.md)
+> for newer isolated fixture Compose/browser results.
 
 ## What it does
 
@@ -30,6 +30,10 @@ No model, Azure, or network call is made. Latency is simulated dependency time, 
 the harness, not a production service.
 
 ## Screenshots
+
+Portable CI enables the screenshot scenario and writes captures into its isolated
+artifact directory before they are copied here. Browser tests require a process
+`P04_API_KEY`; missing credentials fail explicitly rather than skipping acceptance.
 
 | Evaluation Lab (stable run) | Regression diff |
 | --- | --- |
@@ -130,7 +134,7 @@ Counts and outcomes are in [docs/verification.md](docs/verification.md).
 
 ## Limitations and deferred controls
 
-- Docker Compose was not run; see status above. Azure was not reached; `deploy/azure/main.bicep` is not
+- The original native build did not run Compose; see current verification for fixture container evidence. `deploy/azure/main.bicep` is not
   deployed or validated against Azure.
 - The target is a fixture, not a model. Live Azure OpenAI and a real model adapter are deferred.
 - Latency is simulated. No load test or capacity claim is made.
@@ -148,12 +152,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p04
+python3 .github/scripts/compose_ci.py --project-id p04 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or

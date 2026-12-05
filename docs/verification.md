@@ -1,5 +1,42 @@
 # Verification
 
+## Current fixture Compose/browser release
+
+Run date: 2026-12-05. Namespace: `ci-p04-661e799a803c`.
+Source SHA-256: `bd1c9be0e4090eac77936b9da3bb3c9e687756224d5958c20632d92aa6c576af`.
+The fingerprint matched before/after verification.
+
+| Check | Result |
+|---|---|
+| Compose configuration, image builds and readiness | passed |
+| Backend tests | **107 passed, zero skipped** |
+| Frontend tests, type check and production build | **17 passed, zero skipped** |
+| Chromium acceptance and screenshot scenarios | **4 passed, zero skipped** |
+| Public readiness, OpenAPI and Swagger | passed; **10 paths** |
+| Working screenshots | **6 refreshed** |
+| Owned stack and temporary-volume cleanup | passed |
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p04 --browser
+```
+
+CI supplies the temporary learning-lab engineer credential and explicitly enables
+the screenshot scenario. Missing credentials fail rather than skipping acceptance;
+captures use the isolated artifact directory. Browser checks exercise the
+29-scenario stable build, regressed candidate diff, category bars, all Knowledge
+Base menu entries, seven-answer quiz grading and live API Explorer.
+[JSON/log evidence](../../../quality/ci-checks/p04-browser-release/results.json)
+and the [working regression screenshot](screenshots/regression-diff.png) are
+retained; all six README-linked captures now come from this container run.
+
+This is fixture working-tree evidence, not hosted Actions, a clean checkout or
+independent production acceptance. The target is deterministic; reported dependency
+latencies are simulated, not live-model or load capacity measurements. No Azure
+calls or existing-volume changes were made. Cloud, collector queries, concurrency
+load and independent sign-off remain unverified.
+
+## Historical native evidence
+
 Environment: macOS, native Python 3.14 venv outside the project, native PostgreSQL 17.11 on a
 throwaway local cluster (TCP 127.0.0.1, trust auth, scratch directory), Node 26, Playwright 1.65 with
 the cached Chromium. **Docker Compose was not run:** Docker Desktop did not respond to `docker info`
@@ -36,7 +73,7 @@ Ruff (`check` with E501 ignored for prose) passes.
   (`test_regressed_run_is_compared_with_the_latest_stable_baseline`, and the UI screenshot).
 - OpenAPI exported from the running app to `api/openapi.json`: 10 paths, 11 operations, each with a summary.
 
-## Not verified
+## Not verified during the historical native run
 - Docker Compose build, `docker compose config`, container health, and the `tests` and `ui-tests` profiles.
 - Live Azure OpenAI and any cloud deployment (`deploy/azure/main.bicep` is not deployed or validated against Azure).
 - Load and latency under concurrency; reported latency is simulated, not measured under load.

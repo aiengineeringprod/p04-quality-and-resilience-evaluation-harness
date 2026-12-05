@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 // Needs a running stack (UI + API) and a local engineer key. Set P04_API_KEY from the local .env.
 const apiKey = process.env.P04_API_KEY || "";
-test.skip(!apiKey, "P04_API_KEY is not set; end-to-end checks were not run");
+test.beforeAll(() => {
+  if (!apiKey) throw new Error("P04_API_KEY is required for end-to-end testing");
+});
 
 async function connect(page: import("@playwright/test").Page, key: string) {
   await page.goto("/");
@@ -14,11 +16,20 @@ async function connect(page: import("@playwright/test").Page, key: string) {
 test("knowledge base, quiz and API explorer are reachable from the left menu", async ({ page }) => {
   await connect(page, apiKey);
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  for (const label of ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"]) {
+  for (const label of ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"]) {
     await expect(nav.getByRole("button", { name: label })).toBeVisible();
   }
   await page.getByRole("button", { name: "Check My Understanding" }).click();
   await expect(page.getByRole("heading", { name: "Check My Understanding" })).toBeVisible();
+  const grade = page.getByRole("button", { name: "Check all 7 answers" });
+  await expect(grade).toBeDisabled();
+  const questions = page.locator("article.question");
+  await expect(questions).toHaveCount(7);
+  for (let index = 0; index < 7; index += 1) {
+    await questions.nth(index).getByRole("button").first().click();
+  }
+  await grade.click();
+  await expect(page.getByRole("status")).toContainText("/ 7 correct");
   await page.getByRole("button", { name: "API Explorer" }).click();
   await expect(page.getByText("/api/v1/eval-runs").first()).toBeVisible();
 });

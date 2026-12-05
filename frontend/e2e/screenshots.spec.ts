@@ -4,8 +4,8 @@ import path from "node:path";
 
 // Captures the documented screens into docs/screenshots. Run with P04_API_KEY and P04_SCREENSHOTS=1.
 const apiKey = process.env.P04_API_KEY || "";
-const outDir = path.resolve(process.cwd(), "../docs/screenshots");
-test.skip(!apiKey || process.env.P04_SCREENSHOTS !== "1", "screenshot capture is opt-in");
+const outDir = process.env.P04_SCREENSHOT_DIR || path.resolve(process.cwd(), "../docs/screenshots");
+test.skip(process.env.P04_SCREENSHOTS !== "1", "screenshot capture is opt-in");
 
 async function connect(page: import("@playwright/test").Page) {
   await page.goto("/");
@@ -15,6 +15,7 @@ async function connect(page: import("@playwright/test").Page) {
 }
 
 test("capture screenshots", async ({ page }) => {
+  if (!apiKey) throw new Error("P04_API_KEY is required for screenshot capture");
   mkdirSync(outDir, { recursive: true });
   await page.setViewportSize({ width: 1440, height: 1100 });
   await connect(page);
